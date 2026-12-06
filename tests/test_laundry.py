@@ -50,7 +50,7 @@ class TestSiLaundry(unittest.TestCase):
     def test_binary_search_nota(self):
         """Test 3: Menguji pencarian Binary Search berdasarkan Nomor Nota."""
         hasil_ada = cari_by_nota_binary(self.data_sample, "LND-002")
-        self.assertIsNotNone(hasil_ada)
+        assert hasil_ada is not None
         self.assertEqual(hasil_ada.nama_pelanggan, "Budi Santoso")
 
         hasil_kosong = cari_by_nota_binary(self.data_sample, "LND-999")
