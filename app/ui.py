@@ -1,8 +1,8 @@
 """
 Modul ui.py
 Berisi class utama kedua (LaundryApp) untuk membangun antarmuka pengguna grafis (GUI)
-berbasis Tkinter dengan tampilan modern, fullscreen/maximized, dan terhubung
-dengan modul storage, validasi, serta services.
+berbasis Tkinter dengan tampilan modern dan terhubung dengan modul storage, validasi,
+serta services.
 """
 
 import tkinter as tk
@@ -29,7 +29,7 @@ class LaundryApp:
     """
     Class utama antarmuka aplikasi SiLaundry menggunakan Tkinter.
     Mengelola tampilan tabular data, kartu ringkasan, form transaksi,
-    serta interaksi tombol dalam mode layar penuh (maximized).
+    serta interaksi tombol secara responsif.
     """
 
     # Palet warna aplikasi agar konsisten dan nyaman dilihat
@@ -43,23 +43,17 @@ class LaundryApp:
     TEKS_REDUP = "#64748b"
 
     def __init__(self, root: tk.Tk):
-        """Inisialisasi jendela utama dalam mode fullscreen/maximized dan muat data CSV."""
+        """Inisialisasi jendela utama dalam mode maximized standar dan muat data CSV."""
         self.root = root
         self.root.title("SiLaundry — Sistem Informasi Manajemen Laundry Kiloan")
         self.root.configure(bg=self.BG_UTAMA)
+        self.root.geometry("1150x660")
 
-        # Mengatur jendela agar langsung terbuka penuh (maximized/fullscreen)
+        # Membuka jendela dalam keadaan maximized standar Windows/OS
         try:
             self.root.state("zoomed")
         except tk.TclError:
-            lebar = self.root.winfo_screenwidth()
-            tinggi = self.root.winfo_screenheight()
-            self.root.geometry(f"{lebar}x{tinggi}+0+0")
-
-        # Pintasan tombol F11 untuk toggle fullscreen murni & Esc untuk kembali normal
-        self.is_fullscreen = False
-        self.root.bind("<F11>", self._toggle_fullscreen)
-        self.root.bind("<Escape>", self._keluar_fullscreen)
+            pass
 
         # Memuat data permanen dari file CSV saat aplikasi dibuka
         self.daftar_pesanan: List[PesananLaundry] = muat_semua_pesanan()
@@ -86,37 +80,25 @@ class LaundryApp:
         self._bangun_antarmuka()
         self._refresh_tabel(self.daftar_pesanan)
 
-    def _toggle_fullscreen(self, event=None) -> None:
-        """Mengaktifkan atau menonaktifkan mode fullscreen penuh dengan tombol F11."""
-        self.is_fullscreen = not self.is_fullscreen
-        self.root.attributes("-fullscreen", self.is_fullscreen)
-
-    def _keluar_fullscreen(self, event=None) -> None:
-        """Keluar dari mode fullscreen penuh saat tombol Esc ditekan."""
-        self.is_fullscreen = False
-        self.root.attributes("-fullscreen", False)
-
     def _atur_gaya_ttk(self) -> None:
         """Mengonfigurasi tema visual widget ttk (Treeview & Combobox)."""
         style = ttk.Style()
         style.theme_use("clam")
 
-        # Gaya header tabel
         style.configure(
             "Treeview.Heading",
             font=("Segoe UI", 10, "bold"),
             background=self.WARNA_PRIMER,
             foreground="white",
             relief="flat",
-            padding=(8, 8),
+            padding=(8, 7),
         )
         style.map("Treeview.Heading", background=[("active", "#2b4c7e")])
 
-        # Gaya isi baris tabel
         style.configure(
             "Treeview",
             font=("Segoe UI", 10),
-            rowheight=30,
+            rowheight=28,
             background=self.BG_KARTU,
             fieldbackground=self.BG_KARTU,
             foreground=self.TEKS_GELAP,
@@ -133,13 +115,13 @@ class LaundryApp:
         # ==========================================
         # HEADER ATAS
         # ==========================================
-        header = tk.Frame(self.root, bg=self.WARNA_PRIMER, padx=24, pady=14)
+        header = tk.Frame(self.root, bg=self.WARNA_PRIMER, padx=24, pady=12)
         header.pack(fill=tk.X)
 
         tk.Label(
             header,
             text="SiLaundry",
-            font=("Segoe UI", 18, "bold"),
+            font=("Segoe UI", 17, "bold"),
             bg=self.WARNA_PRIMER,
             fg="white",
         ).pack(side=tk.LEFT)
@@ -150,25 +132,12 @@ class LaundryApp:
             font=("Segoe UI", 11),
             bg=self.WARNA_PRIMER,
             fg="#cbd5e1",
-        ).pack(side=tk.LEFT, pady=(4, 0))
-
-        tk.Button(
-            header,
-            text="⛶ Fullscreen (F11)",
-            font=("Segoe UI", 9),
-            bg="#2b4c7e",
-            fg="white",
-            relief="flat",
-            padx=10,
-            pady=4,
-            cursor="hand2",
-            command=self._toggle_fullscreen,
-        ).pack(side=tk.RIGHT)
+        ).pack(side=tk.LEFT, pady=(3, 0))
 
         # ==========================================
         # KONTAINER UTAMA
         # ==========================================
-        kontainer = tk.Frame(self.root, bg=self.BG_UTAMA, padx=24, pady=18)
+        kontainer = tk.Frame(self.root, bg=self.BG_UTAMA, padx=20, pady=14)
         kontainer.pack(fill=tk.BOTH, expand=True)
 
         # ==========================================
@@ -177,17 +146,17 @@ class LaundryApp:
         frame_kiri = tk.Frame(
             kontainer,
             bg=self.BG_KARTU,
-            padx=20,
-            pady=20,
+            padx=18,
+            pady=14,
             highlightbackground="#cbd5e1",
             highlightthickness=1,
         )
-        frame_kiri.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 20))
+        frame_kiri.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 18))
 
         tk.Label(
             frame_kiri,
             text="Form Transaksi Pesanan",
-            font=("Segoe UI", 13, "bold"),
+            font=("Segoe UI", 12, "bold"),
             bg=self.BG_KARTU,
             fg=self.WARNA_PRIMER,
         ).pack(anchor="w")
@@ -195,37 +164,37 @@ class LaundryApp:
         tk.Label(
             frame_kiri,
             text="Isi detail cucian pelanggan di bawah ini",
-            font=("Segoe UI", 9),
+            font=("Segoe UI", 8),
             bg=self.BG_KARTU,
             fg=self.TEKS_REDUP,
-        ).pack(anchor="w", pady=(0, 14))
+        ).pack(anchor="w", pady=(0, 10))
 
         # Input No. Nota
         tk.Label(
             frame_kiri, text="No. Nota (Contoh: LND-006)", font=("Segoe UI", 9, "bold"),
             bg=self.BG_KARTU, fg=self.TEKS_GELAP
-        ).pack(anchor="w", pady=(2, 3))
+        ).pack(anchor="w", pady=(0, 2))
         self.entry_nota = tk.Entry(
             frame_kiri, textvariable=self.var_nota, font=("Segoe UI", 10),
             width=32, relief="solid", bd=1
         )
-        self.entry_nota.pack(pady=(0, 10), ipady=4)
+        self.entry_nota.pack(pady=(0, 8), ipady=3)
 
         # Input Nama Pelanggan
         tk.Label(
             frame_kiri, text="Nama Pelanggan", font=("Segoe UI", 9, "bold"),
             bg=self.BG_KARTU, fg=self.TEKS_GELAP
-        ).pack(anchor="w", pady=(0, 3))
+        ).pack(anchor="w", pady=(0, 2))
         tk.Entry(
             frame_kiri, textvariable=self.var_nama, font=("Segoe UI", 10),
             width=32, relief="solid", bd=1
-        ).pack(pady=(0, 10), ipady=4)
+        ).pack(pady=(0, 8), ipady=3)
 
         # Pilihan Jenis Layanan
         tk.Label(
             frame_kiri, text="Paket Layanan", font=("Segoe UI", 9, "bold"),
             bg=self.BG_KARTU, fg=self.TEKS_GELAP
-        ).pack(anchor="w", pady=(0, 3))
+        ).pack(anchor="w", pady=(0, 2))
         ttk.Combobox(
             frame_kiri,
             textvariable=self.var_layanan,
@@ -233,30 +202,30 @@ class LaundryApp:
             state="readonly",
             font=("Segoe UI", 10),
             width=30,
-        ).pack(pady=(0, 3), ipady=3)
+        ).pack(pady=(0, 2), ipady=2)
         tk.Label(
             frame_kiri,
             text="Tarif: Reguler Rp6rb | Express Rp10rb | Setrika Rp4rb/kg",
             font=("Segoe UI", 8),
             bg=self.BG_KARTU,
             fg=self.TEKS_REDUP,
-        ).pack(anchor="w", pady=(0, 10))
+        ).pack(anchor="w", pady=(0, 8))
 
         # Input Berat (Kg)
         tk.Label(
             frame_kiri, text="Berat Timbangan (Kg)", font=("Segoe UI", 9, "bold"),
             bg=self.BG_KARTU, fg=self.TEKS_GELAP
-        ).pack(anchor="w", pady=(0, 3))
+        ).pack(anchor="w", pady=(0, 2))
         tk.Entry(
             frame_kiri, textvariable=self.var_berat, font=("Segoe UI", 10),
             width=32, relief="solid", bd=1
-        ).pack(pady=(0, 10), ipady=4)
+        ).pack(pady=(0, 8), ipady=3)
 
         # Pilihan Status Pengerjaan
         tk.Label(
             frame_kiri, text="Status Pengerjaan", font=("Segoe UI", 9, "bold"),
             bg=self.BG_KARTU, fg=self.TEKS_GELAP
-        ).pack(anchor="w", pady=(0, 3))
+        ).pack(anchor="w", pady=(0, 2))
         ttk.Combobox(
             frame_kiri,
             textvariable=self.var_status,
@@ -264,60 +233,62 @@ class LaundryApp:
             state="readonly",
             font=("Segoe UI", 10),
             width=30,
-        ).pack(pady=(0, 18), ipady=3)
+        ).pack(pady=(0, 12), ipady=2)
 
-        # Tombol-tombol Aksi
+        # Tombol-tombol Aksi (Disusun rapi agar tidak terpotong)
         tk.Button(
             frame_kiri,
             text="+ Tambah Pesanan Baru",
             bg=self.WARNA_SUKSES,
             fg="white",
-            font=("Segoe UI", 10, "bold"),
+            font=("Segoe UI", 9, "bold"),
             relief="flat",
-            width=30,
-            pady=7,
+            width=31,
+            pady=6,
             cursor="hand2",
             command=self._aksi_tambah,
-        ).pack(pady=4)
+        ).pack(pady=3)
 
         tk.Button(
             frame_kiri,
             text="Simpan Perubahan / Update",
             bg=self.WARNA_AKSEN,
             fg="white",
-            font=("Segoe UI", 10, "bold"),
+            font=("Segoe UI", 9, "bold"),
             relief="flat",
-            width=30,
-            pady=7,
+            width=31,
+            pady=6,
             cursor="hand2",
             command=self._aksi_update,
-        ).pack(pady=4)
+        ).pack(pady=3)
+
+        # Baris tombol bawah berdampingan (Hapus & Reset)
+        bar_tombol_bawah = tk.Frame(frame_kiri, bg=self.BG_KARTU)
+        bar_tombol_bawah.pack(fill=tk.X, pady=(4, 0))
 
         tk.Button(
-            frame_kiri,
-            text="Hapus Pesanan Terpilih",
+            bar_tombol_bawah,
+            text="Hapus Terpilih",
             bg=self.WARNA_BAHAYA,
             fg="white",
-            font=("Segoe UI", 10),
+            font=("Segoe UI", 9, "bold"),
             relief="flat",
-            width=30,
             pady=6,
             cursor="hand2",
             command=self._aksi_hapus,
-        ).pack(pady=4)
+        ).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 4))
 
         tk.Button(
-            frame_kiri,
-            text="Bersihkan Form",
+            bar_tombol_bawah,
+            text="Reset Form",
             bg="#e2e8f0",
             fg=self.TEKS_GELAP,
             font=("Segoe UI", 9),
             relief="flat",
-            width=30,
             pady=6,
             cursor="hand2",
             command=self._reset_form,
-        ).pack(pady=(12, 0))
+        ).pack(side=tk.RIGHT, fill=tk.X, expand=True, padx=(4, 0))
 
         # ==========================================
         # PANEL KANAN: KARTU RINGKASAN, FILTER & TABEL
@@ -327,7 +298,7 @@ class LaundryApp:
 
         # Baris 1: 3 Kartu Statistik Ringkasan (*args)
         bar_kartu = tk.Frame(frame_kanan, bg=self.BG_UTAMA)
-        bar_kartu.pack(fill=tk.X, pady=(0, 14))
+        bar_kartu.pack(fill=tk.X, pady=(0, 12))
 
         self._buat_kartu_info(bar_kartu, "DATA DITAMPILKAN", self.var_jml_pesanan, self.WARNA_PRIMER)
         self._buat_kartu_info(bar_kartu, "STATUS DALAM PROSES", self.var_jml_proses, "#d97706")
@@ -339,14 +310,13 @@ class LaundryApp:
         panel_kontrol = tk.Frame(
             frame_kanan,
             bg=self.BG_KARTU,
-            padx=14,
-            pady=12,
+            padx=12,
+            pady=10,
             highlightbackground="#cbd5e1",
             highlightthickness=1,
         )
         panel_kontrol.pack(fill=tk.X, pady=(0, 12))
 
-        # Bagian Kiri Panel Kontrol: Searching
         ttk.Combobox(
             panel_kontrol,
             textvariable=self.var_kriteria_cari,
@@ -360,10 +330,10 @@ class LaundryApp:
             panel_kontrol,
             textvariable=self.var_cari,
             font=("Segoe UI", 10),
-            width=22,
+            width=20,
             relief="solid",
             bd=1,
-        ).pack(side=tk.LEFT, padx=(0, 6), ipady=3)
+        ).pack(side=tk.LEFT, padx=(0, 6), ipady=2)
 
         tk.Button(
             panel_kontrol,
@@ -373,7 +343,7 @@ class LaundryApp:
             font=("Segoe UI", 9, "bold"),
             relief="flat",
             padx=12,
-            pady=4,
+            pady=3,
             cursor="hand2",
             command=self._aksi_cari,
         ).pack(side=tk.LEFT, padx=2)
@@ -386,13 +356,12 @@ class LaundryApp:
             font=("Segoe UI", 9),
             relief="flat",
             padx=10,
-            pady=4,
+            pady=3,
             cursor="hand2",
             command=self._aksi_tampilkan_semua,
-        ).pack(side=tk.LEFT, padx=(2, 16))
+        ).pack(side=tk.LEFT, padx=(2, 12))
 
-        # Bagian Kanan Panel Kontrol: Filter (**kwargs) & Sorting (Merge Sort)
-        ttk.Combobox(
+        combo_urut = ttk.Combobox(
             panel_kontrol,
             textvariable=self.var_urut,
             values=[
@@ -404,10 +373,9 @@ class LaundryApp:
             state="readonly",
             font=("Segoe UI", 9),
             width=19,
-        ).pack(side=tk.RIGHT, ipady=2)
-        panel_kontrol.children[list(panel_kontrol.children.keys())[-1]].bind(
-            "<<ComboboxSelected>>", lambda e: self._aksi_urut_dan_filter()
         )
+        combo_urut.pack(side=tk.RIGHT, ipady=2)
+        combo_urut.bind("<<ComboboxSelected>>", lambda e: self._aksi_urut_dan_filter())
 
         tk.Label(
             panel_kontrol, text="Urutkan:", font=("Segoe UI", 9, "bold"),
@@ -420,7 +388,7 @@ class LaundryApp:
             values=["Semua", "Proses", "Selesai"],
             state="readonly",
             font=("Segoe UI", 9),
-            width=11,
+            width=10,
         )
         combo_status.pack(side=tk.RIGHT, ipady=2)
         combo_status.bind("<<ComboboxSelected>>", lambda e: self._aksi_urut_dan_filter())
@@ -465,7 +433,6 @@ class LaundryApp:
         self.tabel.column("harga", width=140, anchor="e")
         self.tabel.column("status", width=120, anchor="center")
 
-        # Tag warna baris belang (zebra striping)
         self.tabel.tag_configure("genap", background="#f8fafc")
         self.tabel.tag_configure("ganjil", background="#ffffff")
 
@@ -479,12 +446,12 @@ class LaundryApp:
         kartu = tk.Frame(
             parent,
             bg=self.BG_KARTU,
-            padx=16,
-            pady=12,
+            padx=14,
+            pady=10,
             highlightbackground="#cbd5e1",
             highlightthickness=1,
         )
-        kartu.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0 if terakhir else 0, 0 if terakhir else 12))
+        kartu.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 0 if terakhir else 12))
 
         tk.Label(
             kartu, text=judul, font=("Segoe UI", 8, "bold"),
@@ -492,9 +459,9 @@ class LaundryApp:
         ).pack(anchor="w")
 
         tk.Label(
-            kartu, textvariable=variabel, font=("Segoe UI", 15, "bold"),
+            kartu, textvariable=variabel, font=("Segoe UI", 14, "bold"),
             bg=self.BG_KARTU, fg=warna_aksen
-        ).pack(anchor="w", pady=(4, 0))
+        ).pack(anchor="w", pady=(2, 0))
 
     # ==========================================
     # FUNGSI PENGELOLAAN TAMPILAN & EVENT
@@ -527,7 +494,6 @@ class LaundryApp:
             if p.status.lower() == "proses":
                 jumlah_proses += 1
 
-        # Memanggil fungsi agregasi *args untuk menghitung total pendapatan
         total = hitung_total_omzet(*daftar_nominal)
         self.var_jml_pesanan.set(f"{len(data_tampil)} Pesanan")
         self.var_jml_proses.set(f"{jumlah_proses} Cucian")
